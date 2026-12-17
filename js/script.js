@@ -231,39 +231,35 @@ function record(d, list = []) {
 
 // ---------- Section renderers ----------
 const render = {
-  // Featured projects become "studies" (text + technical figure); the rest go into an appendix list.
+  // Every project as the same blueprint drawing sheet: name, description, key result, stack,
+  // optional details, and a CAD-style title block. No project is highlighted over another.
   work: (d) => {
-    const L = d.labels, N = d.notes || {}, all = d.projects || [], P = plateNo(d, 'work');
+    const L = d.labels, all = d.projects || [], P = plateNo(d, 'work');
     const spec = (label, v) => (v && v.length ? `<dt>${esc(label)}</dt><dd>${Array.isArray(v) ? bullets(v) : esc(v)}</dd>` : '');
-
-    const studies = all.filter((p) => p.featured).map((p, i) => `
-      <article class="study" id="p-${slug(p.name)}">
-        ${note(p.note, 'hook', ['pink', 'sage', 'blue'][i % 3], 'hn-card hn-extra')}
-        <p class="kicker">${esc(L.study)} ${P}.${i + 1}${p.status ? ` · <span class="live">${esc(p.status)}</span>` : ''}</p>
-        <h3>${esc(p.name)}</h3>
-        <p class="meta">${meta(p.context, p.team, p.dates)}</p>
-        ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
-        <dl class="specs">${spec(L.results, p.results)}</dl>
-        <details><summary>${esc(L.details)}${i === 0 ? note(N.study, 'swoop', 'sage', 'hn-inline') : ''}</summary>
-          <dl class="specs">${spec(L.problem, p.problem)}${spec(L.contribution, p.contribution)}</dl>
-          ${p.figure ? figure(p.figure, `${P}.${i + 1}`) : ''}
-        </details>
-        <div class="study-foot">${stack(p.tags)}<p class="links">${projectLinks(d, p)}</p></div>
-      </article>`).join('');
-
-    let scratchNoted = false;
-    const rest = all.filter((p) => !p.featured).map((p, i) => {
-      const n = p.scratch && !scratchNoted ? ((scratchNoted = true), note(N.scratch, 'swoop', 'pink', 'hn-scratch')) : '';
+    const sheets = all.map((p, i) => {
+      const no = `${P}.${String(i + 1).padStart(2, '0')}`;
+      const res = p.results || [];
+      const more = spec(L.problem, p.problem) + spec(L.contribution, p.contribution) + spec(L.results, res.length > 1 ? res : []);
+      const proj = meta(p.context, p.team);
       return `
-      <li id="p-${slug(p.name)}">${n}
-        <span class="idx">A.${i + 1}</span>
-        <div><div class="row-head"><h4>${esc(p.name)}</h4>${p.dates ? `<span class="meta">${esc(p.dates)}</span>` : ''}</div>
-        ${p.description ? `<p>${esc(p.description)}</p>` : ''}
-        <p class="row-foot">${(p.tags || []).map(esc).join(' · ')}${projectLinks(d, p)}</p></div>
-      </li>`;
+      <article class="dwg" id="p-${slug(p.name)}">
+        <p class="dwg-dim"><span>DWG ${esc(no)}</span>${p.status ? `<span class="dwg-status">${esc(p.status)}</span>` : ''}</p>
+        ${note(p.note, 'hook', ['pink', 'sage', 'blue'][i % 3], 'hn-dwg')}
+        <h3>${esc(p.name)}</h3>
+        ${p.summary || p.description ? `<p class="dwg-desc">${esc(p.summary || p.description)}</p>` : ''}
+        ${res.length ? `<p class="dwg-key"><span>${esc(L.keyResult)}</span>${esc(res[0])}</p>` : ''}
+        ${stack(p.tags)}
+        ${more || p.figure ? fold(L.details, `${more ? `<dl class="specs">${more}</dl>` : ''}${p.figure ? figure(p.figure, no) : ''}`) : ''}
+        <p class="links">${projectLinks(d, p)}</p>
+        <dl class="tb">
+          <div><dt>${esc(L.dwg)}</dt><dd>${esc(no)}</dd></div>
+          <div><dt>${esc(L.date)}</dt><dd>${esc(p.dates || '—')}</dd></div>
+          <div><dt>${esc(L.sheet)}</dt><dd>${i + 1} / ${all.length}</dd></div>
+          ${proj ? `<div class="tb-wide"><dt>${esc(L.project)}</dt><dd>${proj}</dd></div>` : ''}
+        </dl>
+      </article>`;
     }).join('');
-
-    return (studies ? `<div class="studies">${studies}</div>` : '') + (rest ? `<h3 class="appendix-title">${esc(L.appendix)}</h3><ol class="appendix">${rest}</ol>` : '');
+    return sheets ? `<div class="sheets">${sheets}</div>` : '';
   },
 
   // Skills as seven compact rows (C1–C7), each with a small vertebra on one spine line.

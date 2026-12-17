@@ -59,7 +59,6 @@
     "stack": "Stack",
     "code": "Code",
     "link": "Live demo",
-    "appendix": "Appendix · Further studies",
     "more": "More",
     "coursework": "Coursework",
     "certificates": "Certificates",
@@ -68,13 +67,16 @@
     "details": "Problem, contribution & figure",
     "top": "Back to top ↑",
     "photoAlt": "Portrait of Gracy Patel",
-    "photoCaption": "trained on curiosity, tuned by people"
+    "photoCaption": "trained on curiosity, tuned by people",
+    "keyResult": "Key result",
+    "dwg": "DWG no.",
+    "date": "Date",
+    "sheet": "Sheet",
+    "project": "Project"
   },
   "notes": {
     "hero": "start here",
     "work": "explore my work",
-    "study": "the interesting part",
-    "scratch": "built from scratch",
     "anatomy": "my technical backbone",
     "research": "currently exploring...",
     "about": "a little more about me",
@@ -97,7 +99,7 @@
       "num": "III",
       "nav": "Work",
       "title": "Selected Work",
-      "caption": "Six studies, each with the problem, my part, the structure and the results."
+      "caption": "Every project on its own drawing sheet: what it is, the key result and the spec."
     },
     {
       "id": "experience",
@@ -211,9 +213,7 @@
   "projects": [
     {
       "name": "QueryCrew",
-      "featured": true,
       "status": "In progress",
-      "note": "more agents ≠ better",
       "context": "Multi-agent text-to-SQL",
       "summary": "Five LLM agents answer plain-English questions about a database, and I measured whether each extra agent actually helps.",
       "problem": "Text-to-SQL breaks on real questions: domain wording, multi-table joins and easy-to-miss conditions. A query can run fine and still return the wrong rows. More agents are the usual fix, but each one adds calls, cost and failure points.",
@@ -252,12 +252,11 @@
             "value": 6
           }
         ]
-      }
+      },
+      "note": "retries beat more agents"
     },
     {
       "name": "Sudoku via Continuous Optimization",
-      "featured": true,
-      "note": "where it stops > how fast",
       "context": "USC ISE 633 Large Scale Optimization for ML",
       "team": "Team of 2",
       "dates": "Fall 2026",
@@ -301,11 +300,11 @@
             "value": 145
           }
         ]
-      }
+      },
+      "note": "295 of 300 solved!"
     },
     {
       "name": "HeirsAgent",
-      "featured": true,
       "context": "USC CSCI 561 Foundations of AI",
       "dates": "Spring 2026",
       "summary": "A game-playing agent that searches deep and still moves on time.",
@@ -352,7 +351,6 @@
     },
     {
       "name": "DNA Sequence Alignment",
-      "featured": true,
       "context": "USC CSCI 570 Analysis of Algorithms",
       "team": "Group project",
       "dates": "Apr – May 2026",
@@ -389,7 +387,6 @@
     },
     {
       "name": "MCPProbe",
-      "featured": true,
       "status": "In progress",
       "context": "USC NLP course",
       "team": "6-person team",
@@ -433,7 +430,6 @@
     },
     {
       "name": "Verve",
-      "featured": true,
       "context": "Personal project",
       "team": "Solo",
       "dates": "Jan 2026 – present",
@@ -481,25 +477,26 @@
         "A*",
         "Search"
       ],
-      "repo": "neptune-rover-search"
+      "repo": "neptune-rover-search",
+      "note": "passed 50/50 test cases"
     },
     {
       "name": "Backpropagation & Gradient Descent Visualizer",
-      "scratch": true,
       "description": "Backpropagation and gradient descent implemented from first principles, with no ML libraries.",
       "tags": [
         "From scratch",
         "Optimization"
-      ]
+      ],
+      "note": "no ML libraries!"
     },
     {
       "name": "KV Cache",
-      "scratch": true,
       "description": "A KV cache built up step by step, starting from a bigram model.",
       "tags": [
         "From scratch",
         "LLM inference"
-      ]
+      ],
+      "note": "started from a bigram"
     },
     {
       "name": "Amazon Review Sentiment + Bigram Language Model",
@@ -509,7 +506,8 @@
         "Python",
         "NLP",
         "scikit-learn"
-      ]
+      ],
+      "note": "LM written by hand"
     },
     {
       "name": "CodeNext",
@@ -519,7 +517,8 @@
         "TF-IDF",
         "React",
         "Flask"
-      ]
+      ],
+      "note": "44% → ~80% accuracy"
     },
     {
       "name": "WbNews",
@@ -529,7 +528,8 @@
         "SVM",
         "React",
         "Flask"
-      ]
+      ],
+      "note": "scrapes live news"
     },
     {
       "name": "Recommendo",
@@ -537,7 +537,8 @@
       "tags": [
         "Recommender",
         "NLP"
-      ]
+      ],
+      "note": "returns 5 similar movies"
     }
   ],
   "experience": [
