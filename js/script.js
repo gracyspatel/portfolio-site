@@ -249,7 +249,8 @@ const render = {
         ${p.summary || p.description ? `<p class="dwg-desc">${esc(p.summary || p.description)}</p>` : ''}
         ${res.length ? `<p class="dwg-key"><span>${esc(L.keyResult)}</span>${esc(res[0])}</p>` : ''}
         ${stack(p.tags)}
-        ${more || p.figure ? fold(L.details, `${more ? `<dl class="specs">${more}</dl>` : ''}${p.figure ? figure(p.figure, no) : ''}`) : ''}
+        ${more || p.figure ? `<button type="button" class="dwg-more" aria-haspopup="dialog">+ ${esc(L.details)}</button>
+        <template>${more ? `<dl class="specs">${more}</dl>` : ''}${p.figure ? figure(p.figure, no) : ''}</template>` : ''}
         <p class="links">${projectLinks(d, p)}</p>
         <dl class="tb">
           <div><dt>${esc(L.dwg)}</dt><dd>${esc(no)}</dd></div>
@@ -332,6 +333,29 @@ function setupNavShadow() {
   update();
 }
 
+// Project details open in a popup over the page, so the cards never change size.
+function setupSheetDialog() {
+  const dlg = document.createElement('dialog');
+  dlg.className = 'dlg';
+  document.body.appendChild(dlg);
+  let opener = null;
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.dwg-more');
+    if (!btn) return;
+    const card = btn.closest('.dwg');
+    opener = btn;
+    dlg.innerHTML = `<div class="dlg-head"><p class="dwg-dim"><span>${esc(card.querySelector('.dwg-dim span').textContent)}</span></p>
+      <h3>${esc(card.querySelector('h3').textContent)}</h3>
+      <button type="button" class="dlg-x" aria-label="Close">×</button></div><div class="dlg-body"></div>`;
+    dlg.querySelector('.dlg-body').append(card.querySelector('template').content.cloneNode(true));
+    dlg.setAttribute('aria-label', card.querySelector('h3').textContent);
+    dlg.showModal();
+  });
+  // close on × or a click on the dimmed backdrop (Esc closes natively)
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.dlg-x')) dlg.close(); });
+  dlg.addEventListener('close', () => opener && opener.focus());
+}
+
 // Mobile menu: the "Index" button opens and closes the list of sections.
 function setupMenu() {
   const btn = document.getElementById('menu-btn'), list = document.getElementById('nav-links');
@@ -410,6 +434,7 @@ function build(d) {
   setupBackdrop();
   document.querySelectorAll('.avatar, .print img').forEach((img) => { img.onerror = () => (img.closest('figure') || img).remove(); });
   setupMenu();
+  setupSheetDialog();
   setupNavShadow();
   setupCopy(d);
   setupActiveNav();
