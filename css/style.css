@@ -176,6 +176,8 @@ figcaption { margin-top: 14px; font: italic 500 1.02rem/1.4 var(--serif); color:
 
 /* ---------- Selected work ---------- */
 .studies { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+/* an odd card out spans the row */
+.studies > .study:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .study { display: flex; flex-direction: column; padding: 26px 28px 22px; border: 1px solid var(--line); background: rgba(250, 245, 235, 0.72); transition: border-color .3s; }
 .study:hover, .study:focus-within { border-color: var(--accent); }
 .study h3 { font-size: clamp(1.7rem, 2.6vw, 2.15rem); line-height: 1.05; margin: 8px 0 4px; }

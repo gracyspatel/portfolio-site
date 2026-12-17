@@ -97,7 +97,7 @@
       "num": "III",
       "nav": "Work",
       "title": "Selected Work",
-      "caption": "Four studies, each with the problem, my part, the structure and the results."
+      "caption": "Six studies, each with the problem, my part, the structure and the results."
     },
     {
       "id": "experience",
@@ -209,6 +209,100 @@
     }
   ],
   "projects": [
+    {
+      "name": "QueryCrew",
+      "featured": true,
+      "status": "In progress",
+      "note": "more agents ≠ better",
+      "context": "Multi-agent text-to-SQL",
+      "summary": "Five LLM agents answer plain-English questions about a database, and I measured whether each extra agent actually helps.",
+      "problem": "Text-to-SQL breaks on real questions: domain wording, multi-table joins and easy-to-miss conditions. A query can run fine and still return the wrong rows. More agents are the usual fix, but each one adds calls, cost and failure points.",
+      "contribution": "Built a LangGraph workflow (planner, SQL writer, read-only executor, checklist reviewer, explainer) on a local 14B model at $0 cost, and compared three setups on the BIRD Mini-Dev benchmark with strict execution accuracy.",
+      "results": [
+        "On 30 practice questions, the reviewer retry loop raised accuracy from 10% to 26.7%, fixing 5 wrong answers and breaking none",
+        "The full five-agent crew scored lower (20%) while using 5.0 instead of 3.6 LLM calls per question",
+        "Adding column descriptions and example values to the schema doubled accuracy, more than any agent change; held-out test runs are in progress"
+      ],
+      "tags": [
+        "Python",
+        "LangGraph",
+        "Ollama",
+        "SQLite",
+        "Pydantic"
+      ],
+      "repo": "querycrew",
+      "link": "https://github.com/gracyspatel/querycrew/blob/main/docs/PRACTICE_RESULTS.md",
+      "linkLabel": "Results write-up",
+      "figure": {
+        "type": "bars",
+        "max": 30,
+        "unit": "of 30",
+        "caption": "Correct answers on the 30-question practice set (prompts were tuned on these). Same local 14B model, strict execution accuracy.",
+        "bars": [
+          {
+            "label": "A · single LLM call",
+            "value": 3
+          },
+          {
+            "label": "B · writer + reviewer loop",
+            "value": 8
+          },
+          {
+            "label": "C · full five-agent crew",
+            "value": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sudoku via Continuous Optimization",
+      "featured": true,
+      "note": "where it stops > how fast",
+      "context": "USC ISE 633 Large Scale Optimization for ML",
+      "team": "Team of 2",
+      "dates": "Fall 2026",
+      "summary": "Can smooth optimization solve Sudoku? Four first-order methods, 300+ puzzles.",
+      "problem": "Sudoku is usually solved by discrete search. We relaxed it into a continuous problem, where each cell holds a probability over digits (729 variables per 9×9 grid), and asked how well first-order methods recover a valid grid as puzzles get harder.",
+      "contribution": "Formulated the relaxation with my teammate and implemented Projected Gradient and Nesterov-accelerated PG in NumPy (simplex projection, Armijo line search), benchmarked against Frank–Wolfe and Douglas–Rachford.",
+      "results": [
+        "Douglas–Rachford solved 295 of 300 puzzles; the gradient methods solved 145–168, stalling at stationary points rather than running slowly",
+        "Douglas–Rachford was also about 4× faster on our machine; acceleration cut iterations by 12% and restarts added up to 69 solves",
+        "The lesson: where a method stops matters more than how fast it gets there"
+      ],
+      "tags": [
+        "Python",
+        "NumPy",
+        "Constrained optimization",
+        "First-order methods"
+      ],
+      "code": "https://github.com/Raushan2102/sudoku-optimization",
+      "link": "https://claude.ai/artifact/3zMbJe7aHE9MoRiHJspMuL",
+      "linkLabel": "Interactive explainer",
+      "figure": {
+        "type": "bars",
+        "max": 300,
+        "unit": "of 300",
+        "caption": "Puzzles solved out of 300 across six difficulty bands (one start, up to 3,000 iterations).",
+        "bars": [
+          {
+            "label": "Douglas–Rachford",
+            "value": 295
+          },
+          {
+            "label": "Projected Gradient",
+            "value": 168
+          },
+          {
+            "label": "Accelerated PG",
+            "value": 166
+          },
+          {
+            "label": "Frank–Wolfe",
+            "value": 145
+          }
+        ]
+      }
+    },
     {
       "name": "HeirsAgent",
       "featured": true,

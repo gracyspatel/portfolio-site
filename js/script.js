@@ -153,8 +153,8 @@ const primaryLinks = (d, cls) => (d.profile.links || []).filter((l) => l.primary
 function projectLinks(d, p) {
   const gh = (d.profile.links || []).find((l) => l.label.toLowerCase() === 'github');
   return [
-    p.repo && gh ? link(`${gh.url.replace(/\/$/, '')}/${p.repo}`, `${d.labels.code} ↗`) : '',
-    p.link ? link(p.link, `${d.labels.link} ↗`) : '',
+    p.code ? link(p.code, `${d.labels.code} ↗`) : p.repo && gh ? link(`${gh.url.replace(/\/$/, '')}/${p.repo}`, `${d.labels.code} ↗`) : '',
+    p.link ? link(p.link, `${p.linkLabel || d.labels.link} ↗`) : '',
   ].filter(Boolean).join('');
 }
 
@@ -165,7 +165,7 @@ function figure(f, num) {
     body = `<ol class="flow">${(f.steps || []).map((s, i) => `
       <li><span class="k">${String.fromCharCode(65 + i)}</span><span class="lbl">${esc(s.label)}</span>${s.note ? `<span class="fn">${esc(s.note)}</span>` : ''}</li>`).join('')}</ol>`;
   } else if (f.type === 'bars') {
-    const max = Math.max(...f.bars.map((b) => b.value));
+    const max = f.max || Math.max(...f.bars.map((b) => b.value)); // optional fixed scale, e.g. out of 300
     body = `<ul class="bars">${f.bars.map((b) => `
       <li><span class="lbl">${esc(b.label)}</span>
         <span class="track"><i style="width:${Math.max(0.6, (b.value / max) * 100).toFixed(2)}%"></i></span>
