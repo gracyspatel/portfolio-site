@@ -471,74 +471,95 @@
     {
       "name": "Neptune Rover Search",
       "dates": "Mar 2026",
-      "description": "Plans a rover's route over a 3D waypoint graph under elevation-dependent energy and momentum constraints using BFS, UCS and A* (USC CSCI 561). Passed all 50 provided test cases.",
+      "description": "Plans a rover's route over a 3D waypoint graph under elevation-dependent energy and momentum constraints using BFS, UCS and A* (USC CSCI 561).",
       "tags": [
         "Python",
         "A*",
         "Search"
       ],
       "repo": "neptune-rover-search",
-      "note": "passed 50/50 test cases"
+      "note": "passed 50/50 test cases",
+      "results": [
+        "Passed all 50 provided test cases"
+      ]
     },
     {
       "name": "Backpropagation & Gradient Descent Visualizer",
-      "description": "Backpropagation and gradient descent implemented from first principles, with no ML libraries.",
+      "description": "A visualizer for backpropagation and gradient descent, built from first principles.",
       "tags": [
         "From scratch",
         "Optimization"
       ],
-      "note": "no ML libraries!"
+      "note": "no ML libraries!",
+      "results": [
+        "Backpropagation and gradient descent implemented with no ML libraries"
+      ]
     },
     {
       "name": "KV Cache",
-      "description": "A KV cache built up step by step, starting from a bigram model.",
+      "description": "How LLM inference reuses past keys and values, built up one step at a time.",
       "tags": [
         "From scratch",
         "LLM inference"
       ],
-      "note": "started from a bigram"
+      "note": "started from a bigram",
+      "results": [
+        "KV cache implemented from scratch, starting from a bigram model"
+      ]
     },
     {
       "name": "Amazon Review Sentiment + Bigram Language Model",
       "dates": "Fall 2026",
-      "description": "TF-IDF sentiment classifiers on a balanced 200K-review sample; logistic regression reached 91.1% test accuracy. A hand-written add-k bigram language model lowered test perplexity from 580 to 231.",
+      "description": "TF-IDF sentiment classifiers on a balanced 200K-review sample, plus a hand-written add-k bigram language model.",
       "tags": [
         "Python",
         "NLP",
         "scikit-learn"
       ],
-      "note": "LM written by hand"
+      "note": "LM written by hand",
+      "results": [
+        "Logistic regression reached 91.1% test accuracy; the bigram LM cut test perplexity from 580 to 231"
+      ]
     },
     {
       "name": "CodeNext",
-      "description": "LeetCode next-question recommender and difficulty predictor on 1,800+ problems. Compared Naive Bayes, Random Forest and XGBoost, raising accuracy from a 44% baseline to ~80%.",
+      "description": "LeetCode next-question recommender and difficulty predictor on 1,800+ problems, comparing Naive Bayes, Random Forest and XGBoost.",
       "tags": [
         "XGBoost",
         "TF-IDF",
         "React",
         "Flask"
       ],
-      "note": "44% → ~80% accuracy"
+      "note": "44% → ~80% accuracy",
+      "results": [
+        "Accuracy raised from a 44% baseline to ~80%"
+      ]
     },
     {
       "name": "WbNews",
-      "description": "Scrapes live news, classifies articles into 4 genres with an SVM (86% accuracy) using TF-IDF and Word2Vec features, and flags fake news. Served through a Flask API to a React frontend.",
+      "description": "Scrapes live news, classifies articles by genre with TF-IDF and Word2Vec features, and flags fake news. Served through a Flask API to a React frontend.",
       "tags": [
         "NLP",
         "SVM",
         "React",
         "Flask"
       ],
-      "note": "scrapes live news"
+      "note": "scrapes live news",
+      "results": [
+        "86% accuracy classifying articles into 4 genres with an SVM"
+      ]
     },
     {
       "name": "Recommendo",
-      "description": "Content-based movie recommender using bag-of-words and cosine similarity over title, description and tagline; returns 5 similar movies, evaluated with precision, recall and RMSE.",
+      "description": "Content-based movie recommender using bag-of-words and cosine similarity over title, description and tagline.",
       "tags": [
         "Recommender",
         "NLP"
       ],
-      "note": "returns 5 similar movies"
+      "note": "returns 5 similar movies",
+      "results": [
+        "Returns 5 similar movies, evaluated with precision, recall and RMSE"
+      ]
     }
   ],
   "experience": [
@@ -602,9 +623,9 @@
       "note": "24 months of satellite data"
     },
     {
-      "type": "Freelance",
+      "type": "Internship",
       "dates": "Jun 2021 – Jul 2021",
-      "title": "Freelance Software Developer",
+      "title": "Software Developer Intern",
       "org": "Avea Media Pvt Ltd",
       "bullets": [
         "Built an interactive data-visualization dashboard with the data analytics team."

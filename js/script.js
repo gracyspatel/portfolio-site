@@ -78,12 +78,6 @@ const logoSVG = (cls = '') => `<svg class="logo ${cls}" viewBox="0 0 64 64" aria
   <path d="M32 2v5 M32 57v5 M2 32h5 M57 32h5" class="lg-ticks"/>
   <text x="32" y="40" text-anchor="middle" class="lg-text">GP</text><circle cx="32" cy="49" r="1.8" class="lg-dot"/></svg>`;
 
-// ---------- Vertebra glyph for the skills "spine" ----------
-const VERTEBRA = `<svg class="bone" viewBox="0 0 64 40" aria-hidden="true" focusable="false">
-  <path d="M20 12 C20 8 44 8 44 12 L45 26 C45 31 19 31 19 26 Z"/>
-  <path d="M20 15 C14 13 8 12 3 14 M44 15 C50 13 56 12 61 14"/>
-  <path d="M27 30 L30 37 L34 37 L37 30"/><path d="M24 18 C30 20 34 20 40 18"/></svg>`;
-
 // ---------- Page backdrop (layers 3 + 4): construction geometry and faint engravings ----------
 // Drawn at the window's real size so phones get the same composition as desktops, just smaller.
 
@@ -229,6 +223,40 @@ function record(d, list = []) {
   return items ? `<ol class="tl">${items}</ol>` : '';
 }
 
+// ---------- Research doodles (decorative): ink sketches that overlap the notes ----------
+const doodle = (name, vb, inner) => `<svg class="doodle d-${name}" viewBox="${vb}" aria-hidden="true" focusable="false">${inner}</svg>`;
+const DOODLES = {
+  // a small neuron, drawn like the old anatomy plates
+  neuron: doodle('neuron', '0 0 140 110', `
+    <path d="M33 50 C24 42 18 34 8 30 M20 38 C16 30 18 22 14 14 M34 62 C26 72 16 76 6 80 M18 74 C14 82 16 90 10 98 M44 47 C46 36 42 26 46 14 M45 30 C52 24 56 18 62 16 M38 64 C40 76 36 86 40 100"/>
+    <path d="M49 57 C70 60 92 56 118 60"/>
+    <ellipse cx="66" cy="59" rx="7" ry="3"/><ellipse cx="84" cy="58" rx="7" ry="3"/><ellipse cx="102" cy="59" rx="7" ry="3"/>
+    <path d="M118 60 C124 54 128 50 134 48 M118 60 C125 62 130 66 136 70 M118 60 C126 60 130 58 138 58"/>
+    <circle class="fill" cx="40" cy="55" r="9"/>`),
+  // a paperclip over the top edge
+  clip: doodle('clip', '0 0 40 100', '<path d="M14 30 V78 a10 10 0 0 0 20 0 V18 a14 14 0 0 0 -28 0 V70"/>'),
+  // a lightbulb with rays
+  bulb: doodle('bulb', '0 0 70 92', `
+    <path d="M35 10 C18 10 10 24 12 36 C14 48 24 52 25 64 H45 C46 52 56 48 58 36 C60 24 52 10 35 10Z"/>
+    <path d="M26 70 H44 M27 76 H43 M31 82 H39 M30 64 C30 54 33 46 35 40 C37 46 40 54 40 64"/>
+    <path class="ray" d="M35 0 V4 M10 13 l4 4 M60 13 l-4 4 M1 38 h5 M64 38 h5"/>`),
+  // a pencil resting across a corner, outline only
+  pencil: doodle('pencil', '0 0 180 30', `
+    <path d="M30 8 L1 15 L30 22 M10 13 L10 17 M30 8 H152 V22 H30 Z M30 12.5 H152 M30 17.5 H152 M152 7 H161 V23 H152 M161 7 H173 C177 7 177 23 173 23 H161"/>`),
+  // a faint coffee ring
+  coffee: doodle('coffee', '0 0 120 120', `
+    <circle class="ring" cx="60" cy="60" r="44"/><circle class="ring thin" cx="62" cy="58" r="39"/>
+    <path class="ring thin" d="M98 82 C104 88 108 92 106 98"/>`),
+  // a hand-drawn asterisk
+  star: doodle('star', '0 0 60 60', '<path d="M30 6 C31 20 30 36 29 54 M8 18 C22 25 38 34 52 42 M52 16 C38 25 22 34 9 43"/>'),
+};
+// a graduation cap
+DOODLES.cap = doodle('cap', '0 0 90 62', '<path d="M45 6 L86 22 L45 38 L4 22 Z M20 28 V44 C30 53 60 53 70 44 V28 M86 22 V42 M86 42 l-3 9 M86 42 l3 9"/>');
+// a paper plane with a dotted trail
+DOODLES.plane = doodle('plane', '0 0 120 70', '<path d="M34 34 L116 6 L90 58 L74 40 Z M116 6 L74 40 M74 40 L70 56 L82 46"/><path class="trail" d="M30 38 C18 44 10 54 2 66"/>');
+// One small ink sketch per section, in the section header.
+const SECTION_DOODLE = { anatomy: 'neuron', work: 'pencil', experience: 'clip', education: 'cap', research: 'bulb', about: 'coffee', contact: 'plane' };
+
 // ---------- Section renderers ----------
 const render = {
   // Every project as the same blueprint drawing sheet: name, description, key result, stack,
@@ -242,33 +270,29 @@ const render = {
       const more = spec(L.problem, p.problem) + spec(L.contribution, p.contribution) + spec(L.results, res.length > 1 ? res : []);
       const proj = meta(p.context, p.team);
       return `
-      <article class="dwg" id="p-${slug(p.name)}">
-        <p class="dwg-dim"><span>DWG ${esc(no)}</span>${p.status ? `<span class="dwg-status">${esc(p.status)}</span>` : ''}</p>
+      <article class="dwg" id="p-${slug(p.name)}" style="--tilt:${[-0.6, 0.5, -0.3, 0.6, -0.5, 0.3][i % 6]}deg">
+        <span class="tape-strip" aria-hidden="true"></span>
+        <p class="dwg-dim"><span>DWG ${esc(no)}${p.dates ? ` · ${esc(p.dates)}` : ''}</span>${p.status ? `<span class="dwg-status">${esc(p.status)}</span>` : ''}</p>
         ${note(p.note, 'hook', ['pink', 'sage', 'blue'][i % 3], 'hn-dwg')}
         <h3>${esc(p.name)}</h3>
+        ${proj ? `<p class="dwg-proj">${proj}</p>` : ''}
         ${p.summary || p.description ? `<p class="dwg-desc">${esc(p.summary || p.description)}</p>` : ''}
         ${res.length ? `<p class="dwg-key"><span>${esc(L.keyResult)}</span>${esc(res[0])}</p>` : ''}
         ${stack(p.tags)}
         ${more || p.figure ? `<button type="button" class="dwg-more" aria-haspopup="dialog">+ ${esc(L.details)}</button>
         <template>${more ? `<dl class="specs">${more}</dl>` : ''}${p.figure ? figure(p.figure, no) : ''}</template>` : ''}
         <p class="links">${projectLinks(d, p)}</p>
-        <dl class="tb">
-          <div><dt>${esc(L.dwg)}</dt><dd>${esc(no)}</dd></div>
-          <div><dt>${esc(L.date)}</dt><dd>${esc(p.dates || '—')}</dd></div>
-          <div><dt>${esc(L.sheet)}</dt><dd>${i + 1} / ${all.length}</dd></div>
-          ${proj ? `<div class="tb-wide"><dt>${esc(L.project)}</dt><dd>${proj}</dd></div>` : ''}
-        </dl>
       </article>`;
     }).join('');
     return sheets ? `<div class="sheets">${sheets}</div>` : '';
   },
 
-  // Skills as seven compact rows (C1–C7), each with a small vertebra on one spine line.
-  anatomy: (d) => `<div class="spine-wrap">${note((d.notes || {}).focus, 'long', 'pink', 'hn-focus hn-extra')}<ol class="spine">${(d.skills || []).map((s, i) => `
-    <li class="vert">
-      ${VERTEBRA}
-      <p class="sys-name"><span class="kicker">C${i + 1}</span> ${esc(s.group)}</p>
-      <p class="items">${(s.items || []).map(esc).join(' · ')}</p>
+  // Skills as a toolkit: one bold row per system (C1–C7) with its tools as pastel tags.
+  anatomy: (d) => `<div class="kit-wrap">${note((d.notes || {}).focus, 'long', 'pink', 'hn-focus hn-extra')}<ol class="kit">${(d.skills || []).map((s, i) => `
+    <li class="kit-row">
+      <span class="kit-n">C${i + 1}</span>
+      <div class="kit-head"><h3>${esc(s.group)}</h3><p class="meta">${(s.items || []).length} ${(s.items || []).length === 1 ? 'tool' : 'tools'}</p></div>
+      <ul class="kit-tags tint-${i % 4}">${(s.items || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
     </li>`).join('')}</ol></div>`,
 
   // Work history and education share one record layout; certificates follow education.
@@ -279,12 +303,28 @@ const render = {
     return record(d, d.education) + (certs ? `<h3 class="appendix-title">${esc(d.labels.certificates)}</h3><ul class="certs">${certs}</ul>` : '');
   },
 
-  research: (d) => `
-    <div class="research">
-      <ol class="notes">${(d.research || []).map((r, i) => `
-        <li>${note(r.note, 'long', 'sage', 'hn-item hn-extra')}<p class="kicker">${plateNo(d, 'research')}.${i + 1} · ${esc(r.status)}</p><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p>
-        ${r.link ? `<p class="links">${link(r.link, 'Read ↗')}</p>` : ''}</li>`).join('')}</ol>
-    </div>`,
+  // Research as taped notebook pages (same paper and tape as the About print),
+  // each with a small gauge showing how far along the idea is.
+  research: (d) => {
+    const stage = (st) => (/idea/i.test(st) ? 0 : /current|progress/i.test(st) ? 1 : 2);
+    const TILT = [-1.2, 0.9, -0.6, 1.1, -0.9, 0.7];
+    return `
+    <div class="field">
+      <ol class="pages">${(d.research || []).map((r, i) => {
+        const k = stage(r.status);
+        return `
+        <li class="page" style="--tilt:${TILT[i % TILT.length]}deg">
+          ${note(r.note, 'long', 'sage', 'hn-item hn-extra')}
+          <p class="page-no">${plateNo(d, 'research')}.${i + 1}</p>
+          <p class="kicker">${esc(r.status)}</p>
+          <h3>${esc(r.title)}</h3>
+          <p class="page-text">${esc(r.text)}</p>
+          <p class="gauge" aria-label="Stage: ${['idea', 'building', 'done'][k]}">${['Idea', 'Building', 'Done'].map((t, j) => `<span class="${j === k ? 'on' : j < k ? 'past' : ''}">${t}</span>`).join('')}</p>
+          ${r.link ? `<p class="links">${link(r.link, 'Read ↗')}</p>` : ''}
+        </li>`;
+      }).join('')}</ol>
+    </div>`;
+  },
 
   // About: photo print + a short intro with labelled notes; the motto and sketch as a taped notebook page below.
   about: (d) => {
@@ -377,15 +417,42 @@ function setupCopy(d) {
   });
 }
 
-// Mark the nav link of the section on screen.
+// Highlight the nav link of the section in the middle of the screen (updates as you scroll).
 function setupActiveNav() {
   const links = [...document.querySelectorAll('#nav-links a')];
-  if (!('IntersectionObserver' in window) || !links.length) return;
-  const obs = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    links.forEach((a) => (a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach((a) => { const s = document.querySelector(a.hash); if (s) obs.observe(s); });
+  const secs = links.map((a) => document.querySelector(a.hash)).filter(Boolean);
+  if (!secs.length) return;
+  const update = () => {
+    const mid = innerHeight * 0.45;
+    let cur = null;
+    secs.forEach((s) => { if (s.getBoundingClientRect().top <= mid) cur = s; });
+    links.forEach((a) => (cur && a.hash === '#' + cur.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+}
+
+// Section content rises gently into view as you scroll (never fully hidden; the hero is left alone).
+// Anything already on screen shows at once. Skipped when reduced motion is on.
+function setupReveal() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sel = '.sec .sec-head, .sec .kit-row, .sec .dwg, .sec .tl-item, .sec .page, .sec .motto, .sec .certs li, .sec .contact';
+  let pending = [...document.querySelectorAll(sel)];
+  // stagger siblings a little
+  pending.forEach((el) => { const i = [...el.parentElement.children].indexOf(el); el.style.setProperty('--stagger', `${Math.min(i, 6) * 70}ms`); });
+  const check = () => {
+    const limit = innerHeight * 0.94;
+    pending = pending.filter((el) => {
+      if (el.getBoundingClientRect().top < limit) { el.classList.add('in'); return false; }
+      return true;
+    });
+    if (!pending.length) { removeEventListener('scroll', check); removeEventListener('resize', check); }
+  };
+  document.documentElement.classList.add('js-reveal');
+  check();
+  addEventListener('scroll', check, { passive: true });
+  addEventListener('resize', check);
 }
 
 // ---------- Build the page ----------
@@ -413,6 +480,7 @@ function build(d) {
           <p class="sec-num">${esc(s.num || '')}</p>
           <div><h2 id="h-${esc(s.id)}">${esc(s.title)}</h2>${s.caption ? `<p class="sec-cap">${esc(s.caption)}</p>` : ''}</div>
           ${sn ? note(N[sn[0]], sn[1], sn[2], 'hn-head') : ''}
+          ${SECTION_DOODLE[s.id] ? `<span class="sec-doodle sd-${esc(s.id)}">${DOODLES[SECTION_DOODLE[s.id]]}</span>` : ''}
         </header>
         ${body}
       </div>
@@ -438,6 +506,7 @@ function build(d) {
   setupNavShadow();
   setupCopy(d);
   setupActiveNav();
+  setupReveal();
 
   // Hide résumé buttons if the file is missing
   if (p.resume) {
