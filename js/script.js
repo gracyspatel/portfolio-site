@@ -257,6 +257,9 @@ DOODLES.plane = doodle('plane', '0 0 120 70', '<path d="M34 34 L116 6 L90 58 L74
 // One small ink sketch per section, in the section header.
 const SECTION_DOODLE = { anatomy: 'neuron', work: 'pencil', experience: 'clip', education: 'cap', research: 'bulb', about: 'coffee', contact: 'plane' };
 
+// Email addresses from the profile: the "emails" list if present, else the single "email".
+const emails = (p) => (p.emails && p.emails.length ? p.emails : p.email ? [p.email] : []);
+
 // ---------- Section renderers ----------
 const render = {
   // Every project as the same blueprint drawing sheet: name, description, key result, stack,
@@ -267,10 +270,15 @@ const render = {
     const sheets = all.map((p, i) => {
       const no = `${P}.${String(i + 1).padStart(2, '0')}`;
       const res = p.results || [];
-      const more = spec(L.problem, p.problem) + spec(L.contribution, p.contribution) + spec(L.results, res.length > 1 ? res : []);
+      const more = spec(L.problem, p.problem) + spec(L.contribution, p.contribution);
+      // full write-up for the popup: description, every result, problem/contribution, figure, stack and links
+      const full = `${p.summary || p.description ? `<p class="dlg-desc">${esc(p.summary || p.description)}</p>` : ''}
+        ${res.length ? `<div class="dwg-key"><span>${esc(res.length > 1 ? `${L.keyResult}s` : L.keyResult)}</span>${bullets(res)}</div>` : ''}
+        ${more ? `<dl class="specs">${more}</dl>` : ''}${p.figure ? figure(p.figure, no) : ''}
+        ${stack(p.tags)}${projectLinks(d, p) ? `<p class="links">${projectLinks(d, p)}</p>` : ''}`;
       const proj = meta(p.context, p.team);
       return `
-      <article class="dwg" id="p-${slug(p.name)}" style="--tilt:${[-0.6, 0.5, -0.3, 0.6, -0.5, 0.3][i % 6]}deg">
+      <article class="dwg is-clickable" id="p-${slug(p.name)}" style="--tilt:${[-0.6, 0.5, -0.3, 0.6, -0.5, 0.3][i % 6]}deg">
         <span class="tape-strip" aria-hidden="true"></span>
         <p class="dwg-dim"><span>DWG ${esc(no)}${p.dates ? ` · ${esc(p.dates)}` : ''}</span>${p.status ? `<span class="dwg-status">${esc(p.status)}</span>` : ''}</p>
         ${note(p.note, 'hook', ['pink', 'sage', 'blue'][i % 3], 'hn-dwg')}
@@ -279,8 +287,8 @@ const render = {
         ${p.summary || p.description ? `<p class="dwg-desc">${esc(p.summary || p.description)}</p>` : ''}
         ${res.length ? `<p class="dwg-key"><span>${esc(L.keyResult)}</span>${esc(res[0])}</p>` : ''}
         ${stack(p.tags)}
-        ${more || p.figure ? `<button type="button" class="dwg-more" aria-haspopup="dialog">+ ${esc(L.details)}</button>
-        <template>${more ? `<dl class="specs">${more}</dl>` : ''}${p.figure ? figure(p.figure, no) : ''}</template>` : ''}
+        <button type="button" class="dwg-more" aria-haspopup="dialog">+ ${esc(more || p.figure ? L.details : (L.viewDetails || 'View details'))}</button>
+        <template>${full}</template>
         <p class="links">${projectLinks(d, p)}</p>
       </article>`;
     }).join('');
@@ -351,9 +359,7 @@ const render = {
       <div class="contact">
         <p class="contact-title">${esc(L.contactTitle)}</p>
         ${L.contactMessage ? `<p class="contact-msg">${esc(L.contactMessage)}</p>` : ''}
-        ${p.email ? `<p class="email-row">${link('mailto:' + p.email, p.email, 'email')}
-          <button type="button" class="btn small" id="copy-email">${esc(L.copy)}</button>
-          <span class="status-msg" role="status" aria-live="polite"></span>
+        ${emails(p).length ? `<p class="email-row">${emails(p).map((e) => link('mailto:' + e, e, 'email')).join('<span class="email-sep" aria-hidden="true">or</span>')}
           ${note((d.notes || {}).contact, 'long', 'pink', 'hn-contact')}</p>` : ''}
         <div class="cta">${primaryLinks(d, 'btn ghost')}${resumeBtn(d, '')}</div>
       </div>`;
@@ -380,20 +386,34 @@ function setupSheetDialog() {
   document.body.appendChild(dlg);
   let opener = null;
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.dwg-more');
-    if (!btn) return;
-    const card = btn.closest('.dwg');
+    const card = e.target.closest('.dwg');
+    if (!card || dlg.contains(card)) return;
+    // links and other controls inside the sheet keep their own behaviour
+    if (e.target.closest('a, summary') || (e.target.closest('button') && !e.target.closest('.dwg-more'))) return;
+    if (getSelection().toString()) return; // selecting text is not a click
+    const btn = card.querySelector('.dwg-more');
     opener = btn;
     dlg.innerHTML = `<div class="dlg-head"><p class="dwg-dim"><span>${esc(card.querySelector('.dwg-dim span').textContent)}</span></p>
       <h3>${esc(card.querySelector('h3').textContent)}</h3>
       <button type="button" class="dlg-x" aria-label="Close">×</button></div><div class="dlg-body"></div>`;
     dlg.querySelector('.dlg-body').append(card.querySelector('template').content.cloneNode(true));
     dlg.setAttribute('aria-label', card.querySelector('h3').textContent);
+    // stop the page behind from scrolling (keep the scrollbar's width so nothing shifts)
+    const gap = innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty('--scrollbar-gap', `${gap}px`);
+    document.documentElement.classList.add('dlg-open');
     dlg.showModal();
   });
-  // close on × or a click on the dimmed backdrop (Esc closes natively)
-  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.dlg-x')) dlg.close(); });
-  dlg.addEventListener('close', () => opener && opener.focus());
+  // unlock page scrolling and return focus to the sheet's button
+  const unlock = () => {
+    if (!document.documentElement.classList.contains('dlg-open')) return;
+    document.documentElement.classList.remove('dlg-open');
+    if (opener) opener.focus({ preventScroll: true });
+  };
+  // close on × or a click on the dimmed backdrop; Esc closes natively and fires "close"
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.dlg-x')) { dlg.close(); unlock(); } });
+  dlg.addEventListener('cancel', unlock);
+  dlg.addEventListener('close', unlock);
 }
 
 // Mobile menu: the "Index" button opens and closes the list of sections.
@@ -403,18 +423,6 @@ function setupMenu() {
   btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
   list.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-}
-
-// Copy email; if the clipboard is blocked, select the address so it can be copied by hand.
-function setupCopy(d) {
-  const btn = document.getElementById('copy-email');
-  if (!btn) return;
-  const status = btn.nextElementSibling;
-  btn.addEventListener('click', () => {
-    navigator.clipboard.writeText(d.profile.email)
-      .then(() => { status.textContent = d.labels.copied; setTimeout(() => (status.textContent = ''), 2000); })
-      .catch(() => getSelection().selectAllChildren(btn.previousElementSibling));
-  });
 }
 
 // Highlight the nav link of the section in the middle of the screen (updates as you scroll).
@@ -455,6 +463,32 @@ function setupReveal() {
   addEventListener('resize', check);
 }
 
+// Light / dark toggle in the nav. Remembers the choice; until then it follows the system setting.
+function setupTheme() {
+  const btn = document.getElementById('theme-btn'), root = document.documentElement;
+  if (!btn) return;
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>';
+  const show = () => {
+    const dark = root.dataset.theme === 'dark';
+    btn.innerHTML = dark ? SUN : MOON;
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.title = dark ? 'Light mode' : 'Dark mode';
+  };
+  btn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* private mode */ }
+    show();
+  });
+  // follow system changes until the visitor picks one
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    try { if (localStorage.getItem('theme')) return; } catch (err) { /* ignore */ }
+    root.dataset.theme = e.matches ? 'dark' : 'light';
+    show();
+  });
+  show();
+}
+
 // ---------- Build the page ----------
 function build(d) {
   d.labels = d.labels || {};
@@ -491,7 +525,7 @@ function build(d) {
   document.getElementById('nav-links').innerHTML = nav;
 
   // Footer: name, tagline, every profile link + email, back to top, copyright
-  const all = [...(p.links || []).map((l) => link(l.url, l.label)), p.email ? link('mailto:' + p.email, p.email) : ''].filter(Boolean);
+  const all = [...(p.links || []).map((l) => link(l.url, l.label)), ...emails(p).map((e) => link('mailto:' + e, e))].filter(Boolean);
   document.getElementById('footer').innerHTML = `
     ${logoSVG('logo-foot')}
     <p class="f-name">${esc(p.name)}</p>
@@ -504,7 +538,7 @@ function build(d) {
   setupMenu();
   setupSheetDialog();
   setupNavShadow();
-  setupCopy(d);
+  setupTheme();
   setupActiveNav();
   setupReveal();
 

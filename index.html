@@ -7,6 +7,13 @@
   <title>Gracy Patel</title>
   <meta name="description" content="">
   <meta name="color-scheme" content="light dark">
+  <script>
+    // Light or dark: the saved choice, else the system setting. Runs before paint so the page never flashes.
+    try {
+      const t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) { /* storage blocked: stay light */ }
+  </script>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/logo-180.png">
   <!-- Fonts: Italiana (name), Cormorant Garamond (editorial headings), IBM Plex Sans (text), IBM Plex Mono (labels), Caveat (handwritten notes) -->
@@ -24,6 +31,7 @@
       <a class="brand" href="#top" id="brand"></a>
       <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Index</button>
       <ul id="nav-links"></ul>
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to dark mode"></button>
       <span id="nav-cta"></span>
     </nav>
   </header>

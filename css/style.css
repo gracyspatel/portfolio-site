@@ -32,8 +32,54 @@
   --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
-  color-scheme: light; /* parchment is a deliberate single (light) look */
+  /* paper sheets, notes and shadows (dark mode swaps these) */
+  --sheet: #FBF7EF; --sheet-dwg: #FDFAF3; --sheet-dlg: #F8F3EA; --sheet-page: rgba(251, 247, 239, 0.72);
+  --text-soft: #4A3E38; --shade: 70, 45, 25; --menu-bg: rgba(250, 245, 235, 0.96);
+  color-scheme: light;
 }
+/* ---------- Dark mode: the atlas as a blueprint at night, deep navy with pale drafting lines ---------- */
+[data-theme="dark"] {
+  --paper: #0F1A2A; --paper-2: rgba(22, 36, 56, 0.7); --beige: #233551;
+  --ink: #EEE8DC; --muted: #9DAABB; --line: #4E627C; --faint: #22344B;
+  --accent: #EBA7A7; --vein: #8FC3EA; --accent-ink: #0F1A2A;
+  --grid-minor: rgba(143, 195, 234, 0.045); --grid-major: rgba(143, 195, 234, 0.08);
+  --sepia: rgba(170, 205, 240, 0.12); --construct: rgba(170, 205, 240, 0.09);
+  --pink: #C48D95; --pink-ink: #F0B5BC; --sage: #8DAA92; --sage-ink: #B2D0B4; --blue: #7FA6C6; --blue-ink: #A9CDEB;
+  --sheet: #15243A; --sheet-dwg: #14223A; --sheet-dlg: #16263D; --sheet-page: rgba(23, 38, 60, 0.88);
+  --text-soft: #C6D0DC; --shade: 2, 8, 18; --menu-bg: rgba(15, 26, 42, 0.97);
+  color-scheme: dark;
+}
+[data-theme="dark"] body {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .85 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(2, 8, 18, 0.5) 100%),
+    radial-gradient(ellipse at 18% 22%, rgba(60, 100, 150, 0.16), transparent 50%),
+    radial-gradient(ellipse at 82% 70%, rgba(40, 70, 115, 0.18), transparent 55%),
+    radial-gradient(ellipse at 55% 8%, rgba(70, 110, 160, 0.1), transparent 45%);
+}
+[data-theme="dark"] .backdrop .geo .faint { stroke: rgba(170, 205, 240, 0.06); }
+[data-theme="dark"] .backdrop .geo text { fill: rgba(170, 205, 240, 0.3); }
+[data-theme="dark"] .print img, [data-theme="dark"] .hero-photo img { filter: sepia(0.1) brightness(0.94); }
+[data-theme="dark"] .dwg-key { background: rgba(235, 167, 167, 0.1); }
+[data-theme="dark"] .kit-tags li { color: var(--ink); }
+[data-theme="dark"] .tint-0 li { background: rgba(196, 141, 149, 0.22); border-color: rgba(240, 181, 188, 0.22); }
+[data-theme="dark"] .tint-1 li { background: rgba(141, 170, 146, 0.22); border-color: rgba(178, 208, 180, 0.22); }
+[data-theme="dark"] .tint-2 li { background: rgba(127, 166, 198, 0.24); border-color: rgba(169, 205, 235, 0.22); }
+[data-theme="dark"] .tint-3 li { background: rgba(78, 98, 124, 0.35); border-color: rgba(198, 208, 220, 0.18); }
+[data-theme="dark"] .page::before, [data-theme="dark"] .print::before, [data-theme="dark"] .motto::before, [data-theme="dark"] .dwg > .tape-strip { background: rgba(214, 196, 160, 0.45); }
+[data-theme="dark"] .d-coffee { mix-blend-mode: screen; }
+[data-theme="dark"] .d-coffee .ring, [data-theme="dark"] .d-coffee .ring.thin { stroke: rgba(200, 160, 120, 0.3); }
+[data-theme="dark"] .dlg::backdrop { background: rgba(2, 8, 18, 0.65); }
+[data-theme="dark"] ::selection { background: #2A4363; color: var(--ink); }
+
+/* theme toggle in the nav */
+.menu-btn { white-space: nowrap; }
+.theme-btn { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: background-color .2s, border-color .2s; }
+.theme-btn:hover { border-color: var(--ink); background: rgba(166, 155, 140, 0.15); }
+.theme-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
@@ -88,7 +134,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 500; margin: 0; text-wr
 /* ---------- Nav: full width, made of the same paper as the page, no border ---------- */
 /* background: inherit takes the body's parchment + grid (fixed to the viewport), so the bar blends in seamlessly */
 .topbar { position: sticky; top: 0; z-index: 20; background: inherit; transition: box-shadow .3s; }
-.topbar.scrolled { box-shadow: 0 10px 24px -18px rgba(70, 45, 25, 0.45); }
+.topbar.scrolled { box-shadow: 0 10px 24px -18px rgba(var(--shade), 0.45); }
 .nav {
   position: relative; max-width: 1180px; margin: 0 auto; height: 66px; display: flex; align-items: center; gap: 28px;
   padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
@@ -196,13 +242,13 @@ figcaption { margin-top: 14px; font: italic 500 1.02rem/1.4 var(--serif); color:
 .dwg {
   position: relative; display: flex; flex-direction: column; padding: 16px 18px 18px;
   border: 1.5px solid var(--vein); outline: 1px solid rgba(52, 80, 107, 0.35); outline-offset: -6px;
-  background-color: #FDFAF3;
+  background-color: var(--sheet-dwg);
   background-image: linear-gradient(rgba(52, 80, 107, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(52, 80, 107, 0.05) 1px, transparent 1px);
   background-size: 12px 12px;
-  box-shadow: 0 2px 3px rgba(70, 45, 25, 0.12), 0 18px 34px -18px rgba(70, 45, 25, 0.55); transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 2px 3px rgba(var(--shade), 0.12), 0 18px 34px -18px rgba(var(--shade), 0.55); transform: rotate(var(--tilt, 0deg));
   transition: border-color .25s, transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease;
 }
-.dwg:hover, .dwg:focus-within { border-color: var(--accent); outline-color: rgba(101, 59, 59, 0.35); transform: rotate(0deg) translateY(-6px); box-shadow: 0 26px 40px -22px rgba(70, 45, 25, 0.55); z-index: 2; }
+.dwg:hover, .dwg:focus-within { border-color: var(--accent); outline-color: rgba(101, 59, 59, 0.35); transform: rotate(0deg) translateY(-6px); box-shadow: 0 26px 40px -22px rgba(var(--shade), 0.55); z-index: 2; }
 /* strip of tape on each sheet, like the research pages and the About print */
 .dwg:nth-child(3n+2) > .tape-strip { transform: rotate(2.5deg); }
 .dwg > .tape-strip { position: absolute; top: -11px; left: 50%; width: 78px; height: 22px; margin-left: -39px; background: rgba(214, 196, 160, 0.7); transform: rotate(-2deg); pointer-events: none; }
@@ -240,11 +286,11 @@ figcaption { margin-top: 14px; font: italic 500 1.02rem/1.4 var(--serif); color:
 /* popup: a blueprint sheet over a dimmed page */
 .dlg { width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; overflow: auto; color: var(--ink);
   border: 1px solid var(--vein); outline: 1px solid rgba(52, 80, 107, 0.35); outline-offset: -6px;
-  background-color: #F8F3EA;
+  background-color: var(--sheet-dlg);
   background-image: linear-gradient(rgba(52, 80, 107, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(52, 80, 107, 0.06) 1px, transparent 1px);
   background-size: 12px 12px; }
 .dlg::backdrop { background: rgba(36, 26, 24, 0.45); backdrop-filter: blur(2px); }
-.dlg-head { position: sticky; top: 0; z-index: 1; padding: 20px 64px 12px 26px; background: #F8F3EA; border-bottom: 1px dashed rgba(52, 80, 107, 0.45); }
+.dlg-head { position: sticky; top: 0; z-index: 1; padding: 20px 64px 12px 26px; background: var(--sheet-dlg); border-bottom: 1px dashed rgba(52, 80, 107, 0.45); }
 .dlg-head .dwg-dim { margin-bottom: 6px; }
 .dlg-head h3 { font-size: 1.6rem; line-height: 1.15; }
 .dlg-x { position: absolute; top: 14px; right: 16px; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
@@ -328,25 +374,25 @@ details[open] > :not(summary) { animation: rise .3s ease-out both; }
 .pages { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 56px; padding: 10px 40px 24px; }
 .page:nth-child(even) { margin-top: 64px; }
 .page {
-  position: relative; padding: 26px 26px 20px; background: rgba(251, 247, 239, 0.72);
+  position: relative; padding: 26px 26px 20px; background: var(--sheet-page);
   background-image: repeating-linear-gradient(transparent 0 27px, rgba(52, 80, 107, 0.06) 27px 28px);
   background-position: 0 22px;
-  box-shadow: 0 8px 18px -14px rgba(70, 45, 25, 0.35); transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 8px 18px -14px rgba(var(--shade), 0.35); transform: rotate(var(--tilt, 0deg));
   transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease;
 }
 /* strip of tape, like the photo print */
 .page::before { content: ""; position: absolute; top: -10px; left: 50%; width: 70px; height: 20px; margin-left: -35px; background: rgba(214, 196, 160, 0.45); transform: rotate(2deg); }
-.page:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 22px 36px -20px rgba(70, 45, 25, 0.5); z-index: 2; }
+.page:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 22px 36px -20px rgba(var(--shade), 0.5); z-index: 2; }
 .page-no { position: absolute; top: 18px; right: 22px; font: italic 500 1.3rem/1 var(--serif); color: var(--muted); opacity: 0.8; }
 .page .kicker { padding-right: 60px; }
 .page h3 { font-size: 1.4rem; font-weight: 500; line-height: 1.15; margin: 6px 0 8px; padding-right: 30px; color: var(--ink); }
-.page-text { max-width: 62ch; line-height: 28px; font-size: 0.92rem; color: #4A3E38; }
+.page-text { max-width: 62ch; line-height: 28px; font-size: 0.92rem; color: var(--text-soft); }
 .page .links { margin-top: 10px; }
 /* stage gauge, drawn like a dimension line: Idea -> Building -> Done */
 .gauge { display: flex; margin-top: 18px; font: 500 0.64rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--line); }
 .gauge span { position: relative; flex: 1; padding-top: 12px; }
 .gauge span::before { content: ""; position: absolute; top: 4px; left: 0; right: 0; border-top: 1px solid var(--faint); }
-.gauge span::after { content: ""; position: absolute; top: 0; left: 0; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--line); background: #FBF7EF; }
+.gauge span::after { content: ""; position: absolute; top: 0; left: 0; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); }
 .gauge .past { color: var(--muted); }
 .gauge .past::before { border-color: var(--vein); }
 .gauge .past::after { background: var(--vein); border-color: var(--vein); }
@@ -385,7 +431,8 @@ details[open] > :not(summary) { animation: rise .3s ease-out both; }
 .contact-title { font: italic 500 clamp(2.6rem, 6vw, 4.6rem)/1 var(--serif); }
 .contact-msg { margin-top: 16px; max-width: 56ch; }
 .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 24px; }
-.email { font: 500 clamp(1.4rem, 3vw, 2rem) var(--serif); color: var(--ink); border-bottom: 1px solid var(--accent); }
+.email { font: 500 clamp(1.4rem, 3vw, 2rem) var(--serif); color: var(--ink); border-bottom: 1px solid var(--accent); overflow-wrap: anywhere; }
+.email-sep { font: italic 500 1.1rem var(--serif); color: var(--muted); }
 .email:hover { text-decoration: none; color: var(--accent); }
 .status-msg { font: 0.75rem var(--mono); color: var(--accent); }
 
@@ -449,7 +496,7 @@ details[open] > :not(summary) { animation: rise .3s ease-out both; }
 /* About: two small framed circles beside the text */
 .about.with-photos { display: flex; gap: 48px; align-items: flex-start; max-width: 1000px; }
 /* About: one small photo print with a strip of tape and a handwritten caption */
-.print { position: relative; flex: none; margin: 6px 0 0; padding: 10px 10px 12px; background: #FBF7EF; box-shadow: 0 8px 20px -12px rgba(70, 45, 25, 0.45); transform: rotate(-2.5deg); }
+.print { position: relative; flex: none; margin: 6px 0 0; padding: 10px 10px 12px; background: var(--sheet); box-shadow: 0 8px 20px -12px rgba(var(--shade), 0.45); transform: rotate(-2.5deg); }
 .print::before { content: ""; position: absolute; top: -10px; left: 50%; width: 64px; height: 20px; margin-left: -32px; background: rgba(214, 196, 160, 0.6); transform: rotate(3deg); }
 .print img { display: block; width: 190px; height: 240px; object-fit: cover; object-position: 45% 62%; filter: sepia(0.15); }
 .print figcaption { margin-top: 8px; text-align: center; font: 600 1.15rem/1 var(--hand); font-style: normal; color: var(--blue-ink); }
@@ -482,7 +529,7 @@ details[open] > :not(summary) { animation: rise .3s ease-out both; }
 .about-facts dt { padding-top: 3px; color: var(--vein); }
 .about-facts dd { margin: 0; font-size: 1rem; line-height: 1.6; }
 /* motto + sketch: a taped notebook page, centred under the About content */
-.motto { position: relative; max-width: 760px; margin: 64px auto 0; padding: 30px 34px 22px; background: #FBF7EF; box-shadow: 0 12px 28px -18px rgba(70, 45, 25, 0.45); transform: rotate(-0.6deg); }
+.motto { position: relative; max-width: 760px; margin: 64px auto 0; padding: 30px 34px 22px; background: var(--sheet); box-shadow: 0 12px 28px -18px rgba(var(--shade), 0.45); transform: rotate(-0.6deg); }
 .motto::before { content: ""; position: absolute; top: -11px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: rgba(214, 196, 160, 0.6); transform: rotate(2deg); }
 .motto blockquote { margin: 0 0 8px; padding: 0; border: 0; text-align: center; }
 .motto blockquote p { font: 600 1.4rem/1.3 var(--hand); color: var(--ink); }
@@ -534,7 +581,7 @@ summary { color: var(--vein); }
 /* ---------- Nav collapses into the Index menu when the links no longer fit ---------- */
 @media (max-width: 1080px) {
   .menu-btn { display: block; }
-  #nav-links { display: none; position: absolute; top: 62px; left: 16px; right: 16px; flex-direction: column; gap: 0; padding: 10px 22px; border-radius: 20px; background: rgba(250, 245, 235, 0.96); box-shadow: 0 16px 36px -16px rgba(70, 45, 25, 0.4); }
+  #nav-links { display: none; position: absolute; top: 62px; left: 16px; right: 16px; flex-direction: column; gap: 0; padding: 10px 22px; border-radius: 20px; background: var(--menu-bg); box-shadow: 0 16px 36px -16px rgba(var(--shade), 0.4); }
   #nav-links.open { display: flex; }
   #nav-links a { display: block; padding: 12px 14px; font-size: 1rem; }
 
@@ -542,6 +589,8 @@ summary { color: var(--vein); }
 /* ---------- Phone ---------- */
 @media (max-width: 720px) {
   #nav-cta .btn { padding: 8px 14px; }
+  .theme-btn { width: 34px; height: 34px; }
+  .menu-btn { padding: 8px 10px; }
   .nav { gap: 12px; }
   .hero { padding-top: 36px; }
   .roles { font-size: 0.68rem; letter-spacing: 0.08em; } .roles li + li::before { margin: 0 7px; } /* keep the three roles on one line */
@@ -563,3 +612,23 @@ summary { color: var(--vein); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* very narrow phones: keep logo, menu, theme toggle and résumé on one line inside the margins */
+@media (max-width: 420px) {
+  .nav { gap: 8px; }
+  .brand { font-size: 1.15rem; }
+  .menu-btn { padding: 8px 6px; }
+  #nav-cta .btn { padding: 8px 12px; }
+}
+
+/* project sheets: the whole sheet opens its details */
+.dwg.is-clickable { cursor: pointer; }
+.dwg.is-clickable a, .dwg.is-clickable summary { cursor: pointer; }
+.dlg-desc { font-size: 0.98rem; margin-bottom: 14px; }
+.dlg .dwg-key { margin: 0 0 16px; }
+.dlg .dwg-key .bullets { margin: 4px 0 0; }
+.dlg .stack { margin-top: 16px; font-size: 0.74rem; color: var(--muted); }
+.dlg .links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.74rem; }
+/* page behind an open popup does not scroll */
+html.dlg-open, html.dlg-open body { overflow: hidden; }
+html.dlg-open body { padding-right: var(--scrollbar-gap, 0px); }
